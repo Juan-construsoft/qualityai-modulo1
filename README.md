@@ -1,57 +1,80 @@
-# Módulo 1: Requirements Refiner
+# Módulo 1 — Requirements Refiner
 
-**"De la Ambigüedad a la Precisión"**
+**"De la ambigüedad a la precisión"**
 
-Este módulo construye el Agente 1 del pipeline QualityAI: un agente de IA que transforma requerimientos ambiguos en historias de usuario estructuradas con criterios de aceptación verificables.
+Agente de IA que transforma requerimientos ambiguos de software en historias de usuario estructuradas con criterios de aceptación verificables. Este repositorio está diseñado para el **Curso de Calidad de Software y Pruebas Automatizadas — Universidad de Nariño**, y contiene el material para que los estudiantes vivan la evolución de un agente de IA desde un RAG básico hasta un flujo Human-in-the-Loop.
 
-## Estructura
+---
 
-```
-src/
-  contract_a.py   - Schema Pydantic (contrato de salida)
-  agent.py        - Implementación del agente
-  prompts.py      - System prompt y templates
+## Prerequisitos
 
-examples/
-  input/          - Requerimientos de ejemplo (4 niveles de complejidad)
-  output/         - JSON de salida esperada (Contract A)
+- **Python 3.10 o superior**
+- **Git** instalado
+- **Cuenta en Groq** (gratuita) — para obtener tu API key en https://console.groq.com
 
-docs/
-  presentacion.pptx         - Diapositivas del módulo
-  guia_practica.md          - Guía paso a paso del taller
-  guion_presentador.docx    - Discurso por diapositiva
-  plan_detallado_modulo1.md - Plan de 8h acompañadas + 8h autónomas
-```
+---
 
-## Ejecución rápida
+## Instalación
+
+### 1. Clonar el repositorio
 
 ```bash
-# Prerequisitos: Ollama + Gemma 4 instalados
-ollama pull gemma3:27b
-
-# Configurar entorno
-export QUALITYAI_LLM__PROVIDER=openai
-export QUALITYAI_LLM__MODEL=gemma3:27b
-export OPENAI_API_KEY=ollama
-export OPENAI_BASE_URL=http://localhost:11434/v1
-
-# Ejecutar el agente con un requerimiento de ejemplo
-python -c "
-from modulo1_requirements_refiner.src.agent import RequirementsRefinerAgent, RequirementsInput
-from shared.settings import Settings, LLMConfig
-
-settings = Settings(llm=LLMConfig(provider='openai', model='gemma3:27b'))
-agent = RequirementsRefinerAgent(settings)
-input_data = RequirementsInput(
-    requirements_text=open('modulo1_requirements_refiner/examples/input/req_login_simple.txt').read()
-)
-result = agent.run(input_data, 'test_001')
-print(f'Historias generadas: {len(result.user_stories)}')
-for s in result.user_stories:
-    print(f'  {s.id}: {s.title} ({len(s.acceptance_criteria)} criterios)')
-"
+git clone https://github.com/Juan-construsoft/qualityai-modulo1.git
+cd qualityai-modulo1
 ```
 
-## Salida → Entrada del Módulo 2
+### 2. Crear y activar un entorno virtual
 
-La salida de este agente (JSON validado contra Contract A) es la entrada del Módulo 2 (Test Architect). El archivo se guarda en `pipeline_output/{run_id}/requirements_refiner_output.json`.
+**Windows (PowerShell):**
+```powershell
+python -m venv venv
+venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux:**
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### 3. Instalar dependencias
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configurar la API key de Groq
+
+Copia el archivo de ejemplo y edítalo con tu API key:
+
+**Windows:**
+```powershell
+copy .env.example .env
+```
+
+**macOS / Linux:**
+```bash
+cp .env.example .env
+```
+
+Luego abre `.env` y reemplaza el valor de ejemplo por tu API key real:
+
+```
+GROQ_API_KEY=gsk_tuApiKeyReal...
+```
+
+> **Cómo obtener la API key:** Crea una cuenta gratuita en [console.groq.com](https://console.groq.com), ve a *API Keys → Create API Key* y copia el valor.
+
+---
+
+## Estructura del repositorio
+
+```
+qualityai-modulo1/
+├── agente_refiner.py          # Agente final consolidado (referencia)
+├── agente_v1_rag.py           # v1 — RAG básico (texto libre)
+├── agente_v2_json.py          # v2 — Salida JSON con Contract A
+├── agente_v3_ambiguity.py     # v3 — Detector de ambigüedades
+├── agente_v4_hitl.py          # v4 — Human-in-the-Loop
+│
+├── taller_evolucio
